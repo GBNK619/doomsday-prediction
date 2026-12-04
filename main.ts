@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,4 +20,11 @@ const outDir = isAbsolute(outDirEnv)
 mkdirSync(outDir, { recursive: true });
 const outFile = join(outDir, "entry.txt");
 writeFileSync(outFile, line, "utf8");
+
+// Read-back validation: the file must contain exactly the line.
+const back = readFileSync(outFile, "utf8");
+if (back !== line) {
+  console.error("Read-back validation failed: entry.txt does not match the line");
+  process.exit(1);
+}
 console.log(`Wrote ${line.length} bytes to ${outFile}`);
